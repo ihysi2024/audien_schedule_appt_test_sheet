@@ -1,0 +1,24 @@
+{
+  "name": "audien-outbound-soundcheck",
+  "version": "1.0.0",
+  "description": "Audien x Flip post-delivery Sound Check outbound tester guide",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FlipCX/audien_outbound_soundcheck.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/FlipCX/audien_outbound_soundcheck/issues"
+  },
+  "homepage": "https://github.com/FlipCX/audien_outbound_soundcheck#readme",
+  "dependencies": {
+    "@vercel/edge": "^1.3.1"
+  }
+}

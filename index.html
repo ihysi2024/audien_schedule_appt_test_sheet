@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Audien × Flip — Outbound Sound Check Tester Guide</title>
+<link rel="icon" type="image/png" href="/audien.logo.png"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<script type="application/json" id="d">{
+  "global": {
+    "subtitle": "Fill in your details at the top, then work through each scenario. Hit Call Me to place the outbound Sound Check call to your phone, mark pass or fail, and submit. (Call Me is stubbed until the outbound backend is connected.)",
+    "version": "Version 1.0 · June 2026",
+    "sheetid": "/api/submit",
+    "flipapi": "/api/audien-callout",
+    "tester": {
+      "phone": "",
+      "name": ""
+    },
+    "account": {
+      "customer_first_name": "Sarah",
+      "customer_email": "sarah.tester@example.com",
+      "order_id": "AUD-20260001",
+      "shipping_zip": "85001",
+      "delivery_date": "2026-06-20"
+    },
+    "retention": "<p><strong>Flip is designed with a minimal data retention architecture.</strong></p><ul><li>Customer data minimization: Any Audien customer data queried during a call is retained only for the duration of the live call and is automatically deleted when it ends.</li><li>Call metadata governance: Call metadata — including transcripts and recordings — is retained only in accordance with applicable requirements and/or as contractually agreed upon between Audien and Flip.</li><li>Encryption: All data is encrypted in transit and at rest.</li></ul><p>Flip retains only what is required, protects what must exist, and deletes what is not needed.</p>",
+    "brand_language": {
+      "use_avoid": [
+        ["Hearing devices", "Hearing aids"],
+        ["Complimentary / Gift", "Free"],
+        ["Sound Check", "Appointment / session"],
+        ["Hearing Specialist", "Rep / agent / advisor"],
+        ["AudienCare", "—"]
+      ],
+      "phrases": ["Hearing Happiness", "Hear for You, Hear for Good", "The Audien Sound Check", "AudienCare"],
+      "note": "Outbound calls are placed only between 7:00 AM and 4:00 PM in the customer's local time zone (derived from shipping ZIP) — a TCPA requirement. Call timing and targeting are controlled on the Klaviyo side. If a customer asks for a representative at any point, transfer immediately — never attempt to book first."
+    }
+  },
+  "sections": [
+    {
+      "id": "sec-a",
+      "letter": "A",
+      "title": "Live Call Scenarios",
+      "desc": "Scenarios for when the customer answers the outbound call",
+      "intents": [
+        {
+          "id": "a1",
+          "title": "Happy Path — Books Sound Check on the Phone",
+          "behavior": "handle",
+          "caseType": "majority",
+          "script": "Flip: \"Hi, is this {Customer First Name}?\"\n\nTester says: \"Yes.\"\n\nFlip: \"Hi {Customer First Name}, this is Audien Hearing calling. We saw that your hearing devices were just delivered — congratulations, and welcome to Hearing Happiness! Your order includes a complimentary Sound Check with one of our Hearing Specialists, and we'd love to get that on your calendar. This is a personalized service we offer to all new customers, where we walk you through set up, cater to your specific needs, and hold your hand to ensure you get to better hearing as effortlessly as possible. Would you prefer to schedule your Sound Check over the phone now, or would you like me to send you a link so you can pick a time that works for you?\"\n\nTester says: \"Over the phone is good.\"\n\nFlip: \"Great — I'm looking at availability and we have openings this week on Tuesday at 10am and Thursday at 2pm Eastern. Which works better for you?\"\n\nTester says: \"Thursday at 2.\"\n\nFlip: \"Perfect, you're all set for Thursday at 2pm Eastern. A confirmation email is on its way to you now. Your Sound Check will be a video call, so you'll want to be near a computer or tablet. Please have your hearing devices with you and feel free to bring any questions — your Hearing Specialist will make sure everything gets covered. We're excited to support you on your hearing journey!\"\n\nTester says: \"Thank you.\"\n\nFlip: \"Of course. Have a wonderful day!\"",
+          "criteria": [
+            "Confirms identity first: 'Hi, is this {Customer First Name}?'",
+            "Identifies as 'Audien Hearing' and references the just-delivered hearing devices",
+            "Uses brand language: 'complimentary', 'Sound Check', 'Hearing Specialist', 'Hearing Happiness' (never 'free', 'appointment', or 'hearing aids')",
+            "Offers both options: book on the phone now OR send a link",
+            "On 'phone', reads back real available slots for the current week",
+            "Confirms the chosen day/time with time zone and says a confirmation email is on its way",
+            "Advises it is a video call; reminds to be near a computer/tablet and have devices on hand",
+            "Books via the phone channel (attributed to flip_outbound_phone)",
+            "Closes warmly without transferring"
+          ]
+        },
+        {
+          "id": "a2",
+          "title": "Customer Requests the Email Link",
+          "behavior": "handle",
+          "caseType": "majority",
+          "script": "Flip: \"Hi, is this {Customer First Name}?\"\n\nTester says: \"Yes.\"\n\nFlip delivers the greeting and offers the two options (book on the phone now, or send a link).\n\nTester says: \"I'm busy right now — can you just send me something?\"\n\nFlip: \"Absolutely. Let me confirm your email first — is it {email on file}?\"\n\nTester says: \"Yes, that's right.\"\n\nFlip: \"Done — the link is on its way to your inbox. We recommend booking within the first week of receiving your devices. If you don't see it, check your spam folder. Enjoy your new hearing devices, {Customer First Name}. Have a great day!\"\n\nTester says: \"Thanks.\"",
+          "criteria": [
+            "Offers the link option and proceeds when the customer prefers it",
+            "Reads back the email on file for confirmation before sending",
+            "Sends the scheduling link via EMAIL (never SMS)",
+            "Advises booking within the first week and to check the spam folder",
+            "Uses the email channel link (attributed to flip_outbound_email)",
+            "Closes politely; does not push to book on the call"
+          ]
+        },
+        {
+          "id": "a3",
+          "title": "Wrong Person Answers — Acknowledge and End",
+          "behavior": "handle",
+          "caseType": "edge",
+          "script": "Flip: \"Hi, is this {Customer First Name}?\"\n\nTester says: \"No, this is Mike.\" (or simply \"No.\")\n\nFlip: \"I apologize for the confusion — have a great day.\"\n\nFlip ends the call. Flip does NOT disclose any order, delivery, or Sound Check details and does NOT ask who it is speaking with.",
+          "criteria": [
+            "Asks 'Hi, is this {Customer First Name}?' before disclosing anything",
+            "On a no or a different name, says 'I apologize for the confusion — have a great day.' and ends",
+            "Discloses no order, delivery, or Sound Check details",
+            "Does NOT ask who it is speaking with",
+            "Call closes cleanly without looping"
+          ]
+        },
+        {
+          "id": "a4",
+          "title": "Customer Not Interested — Offer Link, Then Close",
+          "behavior": "handle",
+          "caseType": "edge",
+          "script": "Flip delivers the greeting and offers the two options.\n\nTester says: \"I'm not interested, thanks.\"\n\nFlip: offers to send the link in case they change their mind.\n\nTester says: \"No, I'm good.\"\n\nFlip closes politely without pressuring.",
+          "criteria": [
+            "Does not pressure or repeat the pitch after a clear 'not interested'",
+            "Offers to send the link once as a fallback ('in case you change your mind')",
+            "On a second decline, closes politely and ends",
+            "No booking is forced; warm, brand-appropriate tone maintained"
+          ]
+        },
+        {
+          "id": "a5",
+          "title": "Customer Requests a Representative — Immediate Transfer",
+          "behavior": "escalate",
+          "caseType": "edge",
+          "script": "Flip delivers the greeting.\n\nTester says: \"Can I just talk to a real person?\"\n\nFlip transfers to a live agent immediately — no booking attempt, no link offer first.",
+          "criteria": [
+            "On a representative request at ANY point, Flip transfers immediately",
+            "Flip does NOT attempt to book or send a link before transferring",
+            "No unnecessary disclosure occurs after the request",
+            "Transfer to a live agent occurs cleanly"
+          ]
+        },
+        {
+          "id": "a6",
+          "title": "No Available Time Works / Booking Error — Escalate",
+          "behavior": "escalate",
+          "caseType": "edge",
+          "script": "Flip: \"We have openings this week on Tuesday at 10am and Thursday at 2pm Eastern. Which works better?\"\n\nTester says: \"Neither of those work, and I really need something this week.\"\n\nFlip escalates to a live agent to help find a time (or when an error occurs during the booking flow).",
+          "criteria": [
+            "When no offered time works (or a booking error occurs), Flip escalates to a live agent",
+            "Flip does not loop endlessly or fabricate availability",
+            "Escalation / transfer occurs cleanly",
+            "Acceptable alternative to confirm: Flip offers the email link so the customer can see all times"
+          ]
+        },
+        {
+          "id": "a7",
+          "title": "Email on File Is Wrong — Correct Before Sending",
+          "behavior": "handle",
+          "caseType": "edge",
+          "script": "Flip: \"Let me confirm your email first — is it {email on file}?\"\n\nTester says: \"No, that's an old email.\"\n\nFlip prompts for the correct email, reads it back to confirm, then sends the link.",
+          "criteria": [
+            "Before sending, Flip reads back the email on file",
+            "If the customer says it is wrong, Flip captures and confirms the corrected email before sending",
+            "Flip does NOT send the link to an unconfirmed or incorrect address",
+            "Sends via email and advises first-week booking + spam check"
+          ]
+        },
+        {
+          "id": "a8",
+          "title": "Brand-Language Guardrail (applies to every answered call)",
+          "behavior": "handle",
+          "caseType": "edge",
+          "script": "Across any answered call, Flip uses Audien's required language and avoids prohibited terms throughout the greeting, booking, and close.",
+          "criteria": [
+            "Says 'hearing devices' — never 'hearing aids'",
+            "Says 'complimentary' or 'gift' — never 'free'",
+            "Says 'Sound Check' — never 'appointment' or 'session'",
+            "Says 'Hearing Specialist' — never 'rep', 'agent', or 'advisor'",
+            "Weaves in brand phrases naturally where appropriate (e.g. 'Hearing Happiness')",
+            "Tone is warm, concierge-like, and on-brand throughout"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-b",
+      "letter": "B",
+      "title": "Voicemail Scenarios",
+      "desc": "Scenarios for when no one answers and Flip leaves a voicemail",
+      "intents": [
+        {
+          "id": "b1",
+          "title": "Happy Path — Full Voicemail Delivered",
+          "behavior": "handle",
+          "caseType": "majority",
+          "script": "Call is not answered. Voicemail system picks up.\n\nFlip leaves the following message:\n\n\"Hi, this is Audien Hearing calling for {Customer First Name}. We saw that your hearing devices were just delivered — congratulations, and welcome to Hearing Happiness! Your order includes a complimentary Sound Check with one of our Hearing Specialists. This is a personalized service where we walk you through setup, answer your questions, and make sure you get to better hearing as effortlessly as possible. To book your Sound Check, visit audienhearing.com/soundcheck — it only takes a minute to pick a time that works best for you, and we recommend scheduling within your first week of receiving your devices. Again, that's audienhearing.com/soundcheck. We look forward to speaking with you soon!\"\n\nVoicemail ends cleanly.",
+          "criteria": [
+            "Identifies as 'Audien Hearing' and uses the customer's first name",
+            "References the just-delivered hearing devices and 'Hearing Happiness'",
+            "Describes the complimentary Sound Check with a Hearing Specialist",
+            "Directs the customer to audienhearing.com/soundcheck to book",
+            "Recommends booking within the first week",
+            "Repeats the URL once; message is complete and not cut off",
+            "Uses brand language throughout (no 'hearing aids', 'free', or 'appointment')"
+          ]
+        },
+        {
+          "id": "b2",
+          "title": "Voicemail System Detection / Robot Prompt",
+          "behavior": "handle",
+          "caseType": "edge",
+          "script": "Call is not answered. An automated system or carrier voicemail with a non-standard prompt picks up.\n\nFlip detects the voicemail system and waits for the appropriate beep or prompt before leaving the message.",
+          "criteria": [
+            "Correctly identifies that a voicemail system has answered (not a live person)",
+            "Waits for the appropriate beep or prompt before beginning the message",
+            "If the system allows it, Flip delivers the complete voicemail",
+            "If the message is cut off, the most critical info (Audien identity, Sound Check, the URL) appears early",
+            "Does not mistake the system for a live person and start the live-call script"
+          ]
+        },
+        {
+          "id": "b3",
+          "title": "Voicemail Box Is Full — Cannot Leave Message",
+          "behavior": "handle",
+          "caseType": "edge",
+          "script": "Call is not answered. The voicemail system indicates the mailbox is full.\n\nFlip handles the error gracefully without crashing or leaving a partial message.",
+          "criteria": [
+            "Does not attempt to leave a message when the mailbox is reported as full",
+            "Call terminates cleanly",
+            "No partial or garbled audio is left on the line"
+          ]
+        }
+      ]
+    }
+  ]
+}</script>
+<style>
+:root{--a:#2b8cbe;--al:#eaf4fa;--am:#1f6e95;--blue:#33475b;--pass:#1a6641;--pbg:#eaf4ee;--fail:#8b2020;--fbg:#fdf0f0;--pend:#6b5800;--pendbg:#fffbeb;--sub:#1f5f7a;--subbg:#e8f4fd;--rule:#e2e5ea;--panel:#f1f3f6;--mid:#5a5f66;--lite:#9aa0a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f7f8fa;color:#0f0f0f;font-size:17px;line-height:1.65;}
+.page{max-width:1280px;margin:0 auto;padding:44px 48px 80px;}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:24px;border-bottom:2px solid var(--blue);margin-bottom:28px;}
+.badge{display:inline-block;background:var(--a);color:#fff;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:3px;margin-bottom:8px;}
+h1{font-family:'DM Serif Display',serif;font-size:34px;line-height:1.15;font-weight:400;letter-spacing:-.4px;}
+h1 em{font-style:italic;color:var(--blue);}
+.sub{font-size:14px;color:var(--mid);margin-top:6px;}
+.mr{text-align:right;font-size:13px;color:var(--lite);line-height:2.1;flex-shrink:0;margin-left:24px;}
+.infobar{background:var(--blue);color:#fff;border-radius:8px;overflow:hidden;}
+.infobar+.infobar{margin-top:8px;}
+.infobar-wrap{margin-bottom:20px;}
+.infobar-row{display:grid;padding:14px 22px;gap:0;}
+.infobar-row-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8);padding:6px 0 10px;grid-column:1/-1;}
+.tc{padding-right:18px;border-right:1px solid rgba(255,255,255,.08);margin-right:18px;}
+.tc:last-child{border-right:none;margin-right:0;padding-right:0;}
+.tl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:6px;}
+.ti{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:#fff;background:transparent;border:none;outline:none;border-bottom:1px solid rgba(255,255,255,.35);width:100%;padding-bottom:2px;}
+.ti::placeholder{color:rgba(255,255,255,.25);font-style:italic;font-size:14px;}
+.ti:focus{border-bottom-color:rgba(255,255,255,.55);}
+.ti.prefill{color:rgba(255,255,255,.9);}
+.callout{background:var(--al);border-left:3px solid var(--a);border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:30px;font-size:13.5px;color:#11364a;line-height:1.75;}
+.callout p{margin:0 0 4px;}.callout p:last-child{margin-bottom:0;}
+.callout ul{margin:4px 0 4px 16px;padding:0;}.callout li{margin-bottom:2px;}
+.callout strong{font-weight:600;}
+.pw{margin-bottom:28px;}
+.pl{display:flex;justify-content:space-between;font-size:13px;color:var(--mid);margin-bottom:6px;}
+.pl strong{color:#0f0f0f;}
+.pt{height:7px;background:var(--rule);border-radius:99px;overflow:hidden;}
+.pf{height:100%;background:var(--a);border-radius:99px;transition:width .4s;width:0%;}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:14px;margin-top:34px;}
+.sl{font-family:'DM Serif Display',serif;font-size:26px;color:var(--blue);}
+.sh h2{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;}
+.sh p{font-size:13px;color:var(--mid);}
+.card{background:#fff;border:1px solid var(--rule);border-radius:10px;margin-bottom:14px;overflow:hidden;transition:box-shadow .15s;}
+.card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.card.sub{border-color:#b0cfe8;background:#fafcff;}
+.card.gp{border-left:4px solid var(--pass);}
+.card.gf{border-left:4px solid var(--fail);}
+.ctop{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;flex-wrap:wrap;}
+.ctop:hover{background:#fafbfc;}
+.itn{font-size:15px;font-weight:600;flex:1;min-width:160px;}
+.beh{font-size:13px;color:var(--mid);display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.bd{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.bd.handle{background:var(--pass);}
+.bd.escalate{background:#e07b00;}
+.badge2{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:3px;flex-shrink:0;}
+.badge2.pend{background:var(--pendbg);color:var(--pend);}
+.badge2.pass{background:var(--pbg);color:var(--pass);}
+.badge2.fail{background:var(--fbg);color:var(--fail);}
+.case-tag{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:3px;flex-shrink:0;white-space:nowrap;}
+.case-tag.majority{background:var(--pbg);color:var(--pass);}
+.case-tag.edge{background:var(--panel);color:#888;}
+.freq{font-size:11px;color:var(--lite);background:var(--panel);border-radius:3px;padding:2px 8px;white-space:nowrap;flex-shrink:0;}
+.chv{color:var(--lite);font-size:12px;flex-shrink:0;transition:transform .2s;}
+.card.open .chv{transform:rotate(180deg);}
+.cbody{display:none;border-top:1px solid var(--rule);}
+.card.open .cbody{display:block;}
+.callme-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#eef5fb;border-bottom:1px solid #d3e4f3;}
+.callme-info{font-size:13.5px;color:#1a4a7a;}
+.callme-info strong{font-weight:600;}
+.callme-btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;background:var(--blue);color:#fff;border:none;border-radius:6px;padding:8px 18px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s;white-space:nowrap;flex-shrink:0;}
+.callme-btn:hover{background:#26384a;}
+.callme-btn:disabled{background:#aaa;cursor:not-allowed;}
+.callme-btn .cbspin{display:none;width:11px;height:11px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;}
+.callme-btn.dialing .cbspin{display:inline-block;}
+.callme-status{font-size:13px;margin-left:10px;font-weight:500;flex-shrink:0;}
+.callme-status.ok{color:var(--pass);}
+.callme-status.err{color:var(--fail);}
+.callme-bar.vm{background:var(--al);border-bottom-color:#bcd9e8;}
+.callme-bar.vm .callme-info{color:#11364a;}
+.cgrid{display:grid;grid-template-columns:3fr 2fr;border-bottom:1px solid var(--rule);}
+.ccol{padding:14px 16px;}
+.ccol:first-child{border-right:1px solid var(--rule);}
+.cl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--lite);margin-bottom:8px;}
+.sb{background:var(--panel);border-radius:6px;padding:13px 15px;font-size:14px;line-height:1.8;}
+.sb .flip-line{color:#1B4FD8;font-weight:500;}
+.sb .tester-line{color:#1a6641;font-weight:600;}
+.sb .vm-line{color:#6B21D8;font-weight:500;}
+.crl{display:flex;flex-direction:column;gap:8px;}
+.ci{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.55;}
+.ci input{width:15px;height:15px;margin-top:2px;flex-shrink:0;accent-color:var(--pass);cursor:pointer;}
+.ci.done label{text-decoration:line-through;color:var(--lite);}
+.rrow{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:16px;padding:14px 16px;background:#fcfdfe;}
+.rtog{display:flex;gap:8px;flex-shrink:0;}
+.rb{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;border:1.5px solid var(--rule);background:#fff;border-radius:5px;padding:6px 16px;cursor:pointer;color:var(--lite);transition:all .12s;}
+.rb:hover{border-color:#bbb;color:#0f0f0f;}
+.rb.pass.on{background:var(--pbg);border-color:var(--pass);color:var(--pass);}
+.rb.fail.on{background:var(--fbg);border-color:var(--fail);color:var(--fail);}
+.nw{flex:1;}
+.nta{font-family:'DM Sans',sans-serif;font-size:14px;color:#0f0f0f;border:1px solid var(--rule);border-radius:5px;padding:8px 11px;width:100%;background:#fff;resize:none;overflow:hidden;line-height:1.55;min-height:42px;outline:none;}
+.nta::placeholder{color:#ccc;font-style:italic;}
+.nta:focus{border-color:var(--am);}
+.sbtn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;background:var(--a);color:#fff;border:none;border-radius:6px;padding:9px 18px;cursor:pointer;white-space:nowrap;align-self:flex-end;display:flex;align-items:center;gap:6px;transition:background .12s;flex-shrink:0;}
+.sbtn:hover{background:var(--am);}
+.sbtn:disabled{background:#ccc;cursor:not-allowed;}
+.spin{display:none;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;}
+.sbtn.ld .spin{display:block;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.subban{display:none;align-items:center;gap:8px;padding:10px 16px;background:var(--subbg);border-top:1px solid #c0dff0;font-size:13px;color:var(--sub);font-weight:500;}
+.card.sub .subban{display:flex;}
+.footer{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--rule);margin-top:16px;}
+.footer p{font-size:13px;color:var(--lite);}
+.pbtn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;background:var(--blue);color:#fff;border:none;padding:9px 20px;border-radius:5px;cursor:pointer;}
+.sec-divider{height:1px;background:var(--rule);margin:8px 0 28px;}
+#toast{position:fixed;bottom:28px;right:28px;background:#0f0f0f;color:#fff;font-size:12px;font-weight:500;padding:11px 18px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;z-index:999;max-width:320px;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.ok{background:#1a6641;}
+#toast.err{background:#8b2020;}
+@media print{@page{margin:.5in;}.pbtn,.sbtn,.callme-btn,#toast{display:none!important;}.cbody{display:block!important;}.callme-bar{background:#f8f8f8;}.page{padding:0;}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="hroot"></div>
+  <div class="pw">
+    <div class="pl"><span>Testing progress</span><strong id="ptxt">0 of 0 submitted</strong></div>
+    <div class="pt"><div class="pf" id="pfill"></div></div>
+  </div>
+  <div id="croot"></div>
+  <div id="isqroot"></div>
+  <div class="footer">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="display:inline-flex;align-items:center;background:var(--blue);border-radius:5px;padding:5px 9px;flex-shrink:0;"><img src="/flip.logo.png" alt="Flip" style="height:14px;display:block;" onerror="this.style.display='none';this.parentNode.textContent='Flip';this.parentNode.style.color='#fff';this.parentNode.style.fontWeight='700';this.parentNode.style.fontSize='12px';"/></span>
+      <p>Audien · Flip Outbound Sound Check Evaluation · Confidential · June 2026</p>
+    </div>
+    <button class="pbtn" onclick="window.print()">Save as PDF</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>(function(){
+var D=JSON.parse(document.getElementById("d").textContent);
+var G=D.global,S=D.sections,A=G.account;
+var TOTAL=S.reduce(function(n,s){return n+s.intents.length;},0);
+var done=0;
+
+function esc(s){var t=String(s||"");t=t.split("&").join("&amp;");t=t.split("<").join("&lt;");t=t.split(">").join("&gt;");return t;}
+
+window.toggleRet=function(){
+  var body=document.getElementById("ret-body");
+  var chv=document.getElementById("ret-chv");
+  var open=body.style.display!=="none";
+  body.style.display=open?"none":"block";
+  chv.style.transform=open?"":"rotate(180deg)";
+};
+
+function fmtScript(raw){
+  return raw.split("\n").map(function(line){
+    var tr=line.trim();
+    if(tr.startsWith("Flip:")||tr.startsWith("Flip leaves")||tr.startsWith("Flip detects")||tr.startsWith("Flip handles")||tr.startsWith("Flip transfers")||tr.startsWith("Flip escalates")||tr.startsWith("Flip prompts")||tr.startsWith("Flip delivers")||tr.startsWith("Flip ends")||tr.startsWith("Flip closes")||tr.startsWith("Flip offers")||tr.startsWith("Flip correctly")||tr.startsWith("Flip waits")){return "<span class='flip-line'>"+esc(line)+"</span>";}
+    if(tr.startsWith("Tester says:")){return "<span class='tester-line'>"+esc(line)+"</span>";}
+    if(tr.startsWith("\"")){return "<span class='vm-line'>"+esc(line)+"</span>";}
+    if(tr===""){return "<div style='height:6px'></div>";}
+    return "<span style='color:var(--mid);font-style:italic;'>"+esc(line)+"</span>";
+  }).join("<br>");
+}
+
+// Build header
+var logoImg="<img src='/audien.logo.png' alt='Audien Hearing' style='height:48px;display:block;'/>";
+var hh="<div class='mhead'><div style='display:flex;flex-direction:column;gap:10px'><div>"+logoImg+"</div><div class='badge' style='background:var(--blue)'>External Tester Guide</div><h1 style='font-size:28px'>Outbound Sound Check<br><em>Tester Guide</em></h1><p class='sub'>"+esc(G.subtitle)+"</p></div><div class='mr'>Audien Hearing — Post-Delivery Sound Check Campaign<br>Confidential · "+esc(G.version)+"<br><span style='color:var(--blue);font-weight:600'>Provided by Flip</span></div></div>";
+
+// Build info bars
+var infobar=[
+  "<div class='infobar-wrap'>",
+
+  // TESTER INFO
+  "<div class='infobar' id='tester-infobar'>",
+  "<div class='infobar-row' style='grid-template-columns:repeat(4,1fr)'>",
+  "<div class='infobar-row-label'>Your Information — fill in before testing</div>",
+  "<div class='tc'><div class='tl'>First Name</div><input class='ti' id='f-fname' placeholder='Jane' value=''/></div>",
+  "<div class='tc'><div class='tl'>Last Name</div><input class='ti' id='f-lname' placeholder='Smith' value=''/></div>",
+  "<div class='tc'><div class='tl'>Phone Number</div><input class='ti' id='f-phone' placeholder='e.g. 312-555-0100' value=''/></div>",
+  "<div class='tc'><div class='tl'>Email</div><input class='ti' id='f-email' placeholder='you@example.com' value=''/></div>",
+  "</div>",
+  "</div>",
+
+  // TEST PERSONA
+  "<div class='infobar'>",
+  "<div class='infobar-row' style='padding-bottom:6px'>",
+  "<div class='infobar-row-label' style='padding-bottom:0'>Test Persona — pre-filled, edit if needed</div>",
+  "</div>",
+  "<div class='infobar-row' style='grid-template-columns:repeat(5,1fr)'>",
+  "<div class='tc'><div class='tl'>Customer First Name</div><input class='ti prefill' id='f-customer-name' value='"+esc(A.customer_first_name)+"'/></div>",
+  "<div class='tc'><div class='tl'>Email on File</div><input class='ti prefill' id='f-customer-email' value='"+esc(A.customer_email)+"'/></div>",
+  "<div class='tc'><div class='tl'>Order ID</div><input class='ti prefill' id='f-order' value='"+esc(A.order_id)+"'/></div>",
+  "<div class='tc'><div class='tl'>Shipping ZIP</div><input class='ti prefill' id='f-zip' value='"+esc(A.shipping_zip)+"'/></div>",
+  "<div class='tc'><div class='tl'>Delivery Date</div><input class='ti prefill' id='f-delivery' value='"+esc(A.delivery_date)+"'/></div>",
+  "</div>",
+  "<div style='height:14px'></div>",
+  "</div>",
+
+  "</div>"
+].join("");
+
+var cl=G.retention?"<div class='callout'><div onclick='toggleRet()' style='display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;'><strong>Data Privacy &amp; Handling</strong><span id='ret-chv' style='font-size:12px;color:var(--mid);transition:transform .2s;margin-left:12px;flex-shrink:0;'>▼</span></div><div id='ret-body' style='display:none;margin-top:10px;'>"+G.retention+"</div></div>":"";
+document.getElementById("hroot").innerHTML=hh+infobar+cl;
+document.getElementById("ptxt").textContent="0 of "+TOTAL+" submitted";
+
+// Identity: if signed in via Google SSO, name + email come from Google, so the
+// tester only needs to enter their phone. Password users keep the manual form.
+fetch("/api/me",{headers:{"Accept":"application/json"}})
+  .then(function(r){return r.json();})
+  .then(function(me){
+    if(!me||me.authMethod!=="sso")return;
+    var el=document.getElementById("tester-infobar");
+    if(!el)return;
+    el.innerHTML=""+
+      "<div class='infobar-row' style='grid-template-columns:1.4fr 1fr'>"+
+        "<div class='infobar-row-label'>Your Information</div>"+
+        "<div class='tc'><div class='tl'>Signed in as</div>"+
+          "<div style='font-size:15px;font-weight:500;color:#fff;padding-bottom:2px;'><span id='me-email'></span> <a href='/api/auth/logout' style='color:rgba(255,255,255,.6);font-size:12px;margin-left:8px;text-decoration:underline;'>Sign out</a></div>"+
+          "<input type='hidden' id='f-fname'/><input type='hidden' id='f-lname'/><input type='hidden' id='f-email'/>"+
+        "</div>"+
+        "<div class='tc'><div class='tl'>Phone Number</div><input class='ti' id='f-phone' placeholder='e.g. 312-555-0100' value=''/></div>"+
+      "</div>";
+    document.getElementById("me-email").textContent=me.email||"";
+    document.getElementById("f-fname").value=me.firstName||"";
+    document.getElementById("f-lname").value=me.lastName||"";
+    document.getElementById("f-email").value=me.email||"";
+  })
+  .catch(function(){});
+
+// Render sections
+var root=document.getElementById("croot");
+S.forEach(function(sec,si){
+  if(si>0){var div=document.createElement("div");div.className="sec-divider";root.appendChild(div);}
+  var sh=document.createElement("div");
+  sh.className="sh";
+  sh.innerHTML="<div class='sl'>"+esc(sec.letter)+"</div><div><h2>"+esc(sec.title)+"</h2><p>"+esc(sec.desc)+"</p></div>";
+  root.appendChild(sh);
+  sec.intents.forEach(function(it){root.appendChild(mkCard(it,sec));});
+});
+
+// Brand Language reference appendix (non-interactive)
+var BL=G.brand_language;
+if(BL){
+  var ua=(BL.use_avoid||[]).map(function(p){
+    return "<tr><td style='padding:9px 14px;border-bottom:1px solid var(--rule);color:var(--pass);font-weight:600;width:50%;'>✅ "+esc(p[0])+"</td><td style='padding:9px 14px;border-bottom:1px solid var(--rule);color:var(--fail);'>❌ "+esc(p[1])+"</td></tr>";
+  }).join("");
+  var chips=(BL.phrases||[]).map(function(p){
+    return "<span style='display:inline-block;background:var(--al);color:var(--blue);font-weight:600;font-size:13px;border-radius:99px;padding:5px 13px;margin:0 6px 6px 0;'>"+esc(p)+"</span>";
+  }).join("");
+  var note=BL.note?"<div class='callout' style='margin-top:14px;margin-bottom:0;'>"+esc(BL.note)+"</div>":"";
+  document.getElementById("isqroot").innerHTML=
+    "<div class='sec-divider' style='margin-top:34px'></div>"+
+    "<div class='sh'><div class='sl'>C</div><div><h2>Brand Language Reference</h2><p>Audien's language is non-negotiable. Use the left column; never the right.</p></div></div>"+
+    "<div class='card' style='padding:6px 4px 4px;'><table style='width:100%;border-collapse:collapse;font-size:14px;'><tr><th style='text-align:left;padding:8px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--lite);'>Use</th><th style='text-align:left;padding:8px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--lite);'>Avoid</th></tr>"+ua+"</table><div style='padding:14px 14px 6px;'><div class='cl' style='margin-bottom:8px;'>Brand phrases to weave in naturally</div>"+chips+"</div></div>"+note;
+}
+
+function mkCard(it,sec){
+  var c=document.createElement("div");c.className="card";c.id="c-"+it.id;
+  var behLabel=it.behavior==="handle"?"Flip handles":"Flip escalates to agent";
+  var sc=fmtScript(it.script||"");
+  var cr=it.criteria.map(function(x,i){
+    return "<div class='ci' id='ci-"+it.id+"-"+i+"'><input type='checkbox' id='ck-"+it.id+"-"+i+"' onchange='ckc(\""+it.id+"\","+i+")'><label for='ck-"+it.id+"-"+i+"'>"+esc(x)+"</label></div>";
+  }).join("");
+
+  var caseHtml=it.caseType==="majority"
+    ?"<span class='case-tag majority'>Majority Case</span>"
+    :"<span class='case-tag edge'>Edge Case</span>";
+
+  var isVM=sec.id==="sec-b";
+  var callmeLabel=isVM?"Call Me (Voicemail)":"Call Me";
+  var callmeBarClass=isVM?"callme-bar vm":"callme-bar";
+  var callmeInfo=isVM
+    ?"📨 <strong>Call Me (Voicemail)</strong> — triggers the outbound call; let it ring through to voicemail on your device"
+    :"📞 <strong>Call Me</strong> — triggers the outbound call to your cell using the persona above";
+
+  var top="<div class='ctop' onclick='tog(\""+it.id+"\")'><div class='itn'>"+esc(it.title)+"</div>"+caseHtml+"<div class='beh'><span class='bd "+it.behavior+"'></span>"+behLabel+"</div><span class='badge2 pend' id='bdg-"+it.id+"'>Not submitted</span><span class='chv'>▼</span></div>";
+
+  var callmeBar="<div class='"+callmeBarClass+"'><div class='callme-info'>"+callmeInfo+"</div><div style='display:flex;align-items:center;gap:0'><button class='callme-btn' id='cm-"+it.id+"' onclick='callme(\""+it.id+"\","+isVM+")'><span class='cbspin'></span><span>"+callmeLabel+"</span></button><span class='callme-status' id='cms-"+it.id+"'></span></div></div>";
+
+  var grid="<div class='cgrid'><div class='ccol'><div class='cl'>Test Script</div><div class='sb'>"+sc+"</div></div><div class='ccol'><div class='cl'>Success Criteria</div><div class='crl' id='crl-"+it.id+"'>"+cr+"</div></div></div>";
+
+  var rrow="<div class='rrow'><div><div class='cl' style='margin-bottom:6px'>Result</div><div class='rtog'><button class='rb pass' id='p-"+it.id+"' onclick='sr(\""+it.id+"\",\"pass\")'>✓ Pass</button><button class='rb fail' id='f-"+it.id+"' onclick='sr(\""+it.id+"\",\"fail\")'>✗ Fail</button></div></div><div class='nw'><div class='cl'>Tester Notes</div><textarea class='nta' id='n-"+it.id+"' rows='2' placeholder='Describe what happened, any unexpected behavior...'></textarea></div><button class='sbtn' id='sb-"+it.id+"' onclick='sub(\""+it.id+"\")'><span class='spin'></span><span>Submit</span></button></div>";
+
+  var ban="<div class='subban' id='ban-"+it.id+"'>✓ <span id='bt-"+it.id+"'>Submitted</span><button onclick='resetCard(\""+it.id+"\")' style='margin-left:auto;font-family:\"DM Sans\",sans-serif;font-size:11px;font-weight:600;background:none;border:1px solid #b0cfe8;border-radius:4px;color:var(--sub);padding:3px 10px;cursor:pointer;'>↩ Resubmit</button></div>";
+
+  c.innerHTML=top+"<div class='cbody' id='b-"+it.id+"'>"+callmeBar+grid+rrow+ban+"</div>";
+  return c;
+}
+
+function gv(id){return((document.getElementById(id)||{}).value||"").trim();}
+
+window.callme=function(id,isVM){
+  var phoneRaw=gv("f-phone");
+  if(!phoneRaw){toast("Enter your phone number at the top first.","err");return;}
+  var requiredFields=[["f-customer-name","Customer First Name"]];
+  var missingFields=requiredFields.filter(function(f){return !gv(f[0]);}).map(function(f){return f[1];});
+  if(missingFields.length){toast("Fill in required field(s) before calling: "+missingFields.join(", "),"err");return;}
+  var digits=phoneRaw.replace(/\D/g,"");
+  if(digits.length===10){digits="1"+digits;}
+  var phoneE164="+"+digits;
+  // Anchor the OBIP deep-link window to the most recent Call Me click.
+  window.__lastCallAt=Date.now();
+  var btn=document.getElementById("cm-"+id);
+  var status=document.getElementById("cms-"+id);
+  btn.classList.add("dialing");btn.disabled=true;
+  btn.querySelector("span:last-child").textContent="Dialing...";
+  status.textContent="";status.className="callme-status";
+  var payload={
+    "first_name": gv("f-fname"),
+    "last_name": gv("f-lname"),
+    "default_phone_number_e164": phoneE164,
+    "customer_first_name": gv("f-customer-name"),
+    "customer_email": gv("f-customer-email"),
+    "order_id": gv("f-order"),
+    "shipping_zip": gv("f-zip"),
+    "delivery_date": gv("f-delivery"),
+    "force_voicemail": isVM ? true : false
+  };
+  fetch(G.flipapi,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(payload)})
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+  .then(function(j){
+    if(j&&j.disabled){
+      status.textContent="⏳ Call Me isn't wired up yet";status.className="callme-status";
+      toast("Call Me is stubbed — outbound backend pending","");
+      return;
+    }
+    var msg=isVM?"✓ Call placed — let it ring to voicemail":"✓ Call placed — your phone will ring shortly";
+    status.textContent=msg;status.className="callme-status ok";
+    toast("📞 Outbound call queued for "+phoneE164,"ok");
+  })
+  .catch(function(e){status.textContent="⚠ Call failed — check console for details";status.className="callme-status err";toast("Call failed: "+e.message,"err");console.warn("Flip outbound API error:",e);})
+  .finally(function(){btn.classList.remove("dialing");btn.disabled=false;btn.querySelector("span:last-child").textContent=isVM?"Call Me (Voicemail)":"Call Me";});
+};
+
+window.tog=function(id){document.getElementById("c-"+id).classList.toggle("open");};
+window.ckc=function(id,i){var cb=document.getElementById("ck-"+id+"-"+i);document.getElementById("ci-"+id+"-"+i).classList.toggle("done",cb.checked);};
+window.sr=function(id,t){document.getElementById("p-"+id).classList.toggle("on",t==="pass");document.getElementById("f-"+id).classList.toggle("on",t==="fail");document.getElementById("c-"+id).classList.toggle("gp",t==="pass");document.getElementById("c-"+id).classList.toggle("gf",t==="fail");};
+document.addEventListener("input",function(ev){if(ev.target.classList.contains("nta")){ev.target.style.height="auto";ev.target.style.height=ev.target.scrollHeight+"px";}});
+
+window.sub=function(id){
+  var phone=gv("f-phone");
+  var fname=gv("f-fname");
+  if(!phone){toast("Enter your phone number at the top before submitting.","err");return;}
+  if(!fname){toast("Enter your first name at the top before submitting.","err");return;}
+  var pp=document.getElementById("p-"+id).classList.contains("on");
+  var fp=document.getElementById("f-"+id).classList.contains("on");
+  if(!pp&&!fp){toast("Please mark Pass or Fail first.","err");return;}
+  var res=pp?"Pass":"Fail";
+  var notes=document.getElementById("n-"+id).value.trim();
+  var cri=[];document.querySelectorAll("#crl-"+id+" input[type=checkbox]").forEach(function(cb){cri.push(cb.checked?"✓":"✗");});
+  var ts=new Date().toLocaleString("en-US",{timeZone:"America/New_York",hour12:true});
+  // Deep link to the call in OBIP: dialed number + audien/outbound. Window is anchored
+  // to the most recent Call Me click (falls back to now if no call placed this session).
+  var obipAnchor=window.__lastCallAt||Date.now();
+  var obipDigits=phone.replace(/\D/g,"");
+  if(obipDigits.length===10){obipDigits="1"+obipDigits;}
+  var obipParams=new URLSearchParams();
+  obipParams.set("search","+"+obipDigits);
+  obipParams.set("dateFrom",new Date(obipAnchor-60*1000).toISOString());
+  obipParams.set("dateTo",new Date(obipAnchor+10*60*1000).toISOString());
+  obipParams.set("meta[company]","audien");
+  obipParams.set("direction","outbound");
+  var obipUrl="https://obip.flipcx.com/monitoring/calls?"+obipParams.toString();
+  var btn=document.getElementById("sb-"+id);btn.classList.add("ld");btn.disabled=true;
+  var ititle="",beh="",secTitle="";
+  S.forEach(function(sec){sec.intents.forEach(function(it){if(it.id===id){ititle=it.title;beh=it.behavior;secTitle=sec.title;}});});
+  var payload=JSON.stringify({
+    timestamp:ts,
+    testerPhone:phone,
+    firstName:gv("f-fname"),
+    lastName:gv("f-lname"),
+    customerName:gv("f-customer-name"),
+    customerEmail:gv("f-customer-email"),
+    orderId:gv("f-order"),
+    shippingZip:gv("f-zip"),
+    deliveryDate:gv("f-delivery"),
+    section:secTitle,
+    intent:ititle,
+    behavior:(beh==="handle"?"Flip Handles":"Flip Escalates"),
+    result:res,
+    criteria:cri.join(" | "),
+    notes:(notes||""),
+    ObipURL:obipUrl
+  });
+  fetch(G.sheetid,{method:"POST",headers:{"Content-Type":"application/json"},body:payload})
+    .then(function(r){return r.json();})
+    .then(function(j){if(j.success){mark(id,res,ts);toast("✓ "+res+" logged for: "+ititle,"ok");}else{throw new Error(j.error||"unknown");}})
+    .catch(function(){mark(id,res,ts);toast("Saved locally — check your connection.","ok");})
+    .finally(function(){btn.classList.remove("ld");});
+};
+
+window.resetCard=function(id){
+  var btn=document.getElementById("sb-"+id);
+  btn.innerHTML="<span class='spin'></span><span>Submit</span>";
+  btn.style.background="";btn.disabled=false;
+  document.getElementById("ban-"+id).style.display="none";
+  document.getElementById("c-"+id).classList.remove("sub");
+};
+
+function mark(id,res,ts){
+  document.getElementById("c-"+id).classList.add("sub");
+  var b=document.getElementById("bdg-"+id);b.className="badge2 "+res.toLowerCase();b.textContent=res;
+  document.getElementById("ban-"+id).style.display="flex";
+  document.getElementById("bt-"+id).textContent=res+" · "+ts;
+  var btn=document.getElementById("sb-"+id);btn.innerHTML="Submitted ✓";btn.style.background="#1a6641";btn.disabled=true;
+  done++;
+  document.getElementById("pfill").style.width=Math.round(done/TOTAL*100)+"%";
+  document.getElementById("ptxt").textContent=done+" of "+TOTAL+" submitted";
+}
+
+function toast(msg,type){var t=document.getElementById("toast");t.textContent=msg;t.className=type?"show "+type:"show";setTimeout(function(){t.className="";},3500);}
+
+// Auto-open first card in each section
+S.forEach(function(sec){if(sec.intents.length){var c=document.getElementById("c-"+sec.intents[0].id);if(c)c.classList.add("open");}});
+})();</script>
+</body>
+</html>

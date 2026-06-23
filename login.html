@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Audien × Flip — Sign In</title>
+<link rel="icon" type="image/png" href="/audien.logo.png"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{--a:#2b8cbe;--am:#1f6e95;--blue:#33475b;--rule:#e2e5ea;--mid:#5a5f66;--lite:#9aa0a8;--fail:#8b2020;--fbg:#fdf0f0;--pendbg:#fffbeb;--pend:#6b5800;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#f7f8fa;color:#0f0f0f;font-size:17px;line-height:1.6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.card{width:100%;max-width:420px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:40px 36px;box-shadow:0 4px 24px rgba(0,0,0,.05);}
+.logo{height:44px;display:block;margin-bottom:24px;}
+.badge{display:inline-block;background:var(--blue);color:#fff;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:3px;margin-bottom:14px;}
+h1{font-family:'DM Serif Display',serif;font-size:27px;line-height:1.15;font-weight:400;letter-spacing:-.3px;margin-bottom:6px;}
+h1 em{font-style:italic;color:var(--blue);}
+.sub{font-size:14px;color:var(--mid);margin-bottom:24px;}
+.notice{display:none;margin-bottom:20px;font-size:13.5px;color:var(--pend);background:var(--pendbg);border:1px solid #f0e2b0;border-radius:7px;padding:11px 13px;line-height:1.5;}
+.notice.show{display:block;}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 18px;border:1.5px solid var(--rule);border-radius:8px;background:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:#1f1f1f;text-decoration:none;cursor:pointer;transition:background .12s,border-color .12s;}
+.gbtn:hover{background:#f7f7f5;border-color:#cfccc6;}
+.gicon{width:18px;height:18px;flex-shrink:0;}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--lite);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--rule);}
+label{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lite);margin-bottom:8px;}
+input[type=password]{font-family:'DM Sans',sans-serif;font-size:16px;width:100%;padding:12px 14px;border:1.5px solid var(--rule);border-radius:8px;outline:none;background:#fff;transition:border-color .12s;}
+input[type=password]:focus{border-color:var(--am);}
+.btn{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;background:var(--a);color:#fff;border:none;border-radius:8px;padding:13px 18px;width:100%;margin-top:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s;}
+.btn:hover{background:var(--am);}
+.btn:disabled{background:#ccc;cursor:not-allowed;}
+.spin{display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite;}
+.btn.ld .spin{display:block;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.err{display:none;margin-top:14px;font-size:13.5px;color:var(--fail);background:var(--fbg);border:1px solid #f0d0d0;border-radius:7px;padding:10px 13px;}
+.err.show{display:block;}
+.foot{margin-top:26px;font-size:12px;color:var(--lite);text-align:center;}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="/audien.logo.png" alt="Audien Hearing" class="logo"/>
+  <div class="badge">External Tester Guide</div>
+  <h1>Outbound Sound Check<br><em>Tester Guide</em></h1>
+  <p class="sub">This guide is confidential. Sign in to continue.</p>
+
+  <div class="notice" id="notice-denied">That Google account isn't on the allowlist. Use a <strong>@flipcx.com</strong> or <strong>@audienhearing.com</strong> account, or enter the access password below.</div>
+  <div class="notice" id="notice-error">Sign-in didn't complete (a Google or configuration error). Please try again, or use the access password below.</div>
+
+  <a class="gbtn" href="/api/auth/login">
+    <svg class="gicon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    <span>Sign in with Google</span>
+  </a>
+
+  <div class="divider">or</div>
+
+  <form id="form" autocomplete="off">
+    <label for="pw">Access Password</label>
+    <input type="password" id="pw" name="pw" placeholder="Enter password"/>
+    <button class="btn" id="btn" type="submit"><span class="spin"></span><span id="btn-label">Continue</span></button>
+    <div class="err" id="err">Incorrect password. Please try again.</div>
+  </form>
+
+  <div class="foot">Provided by Flip · Confidential</div>
+</div>
+<script>(function(){
+  if(/[?&]denied=1\b/.test(location.search)){document.getElementById("notice-denied").classList.add("show");}
+  if(/[?&]error=1\b/.test(location.search)){document.getElementById("notice-error").classList.add("show");}
+  var form=document.getElementById("form");
+  var pw=document.getElementById("pw");
+  var btn=document.getElementById("btn");
+  var label=document.getElementById("btn-label");
+  var err=document.getElementById("err");
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    err.classList.remove("show");
+    var val=pw.value;
+    if(!val){err.textContent="Please enter the password.";err.classList.add("show");return;}
+    btn.classList.add("ld");btn.disabled=true;label.textContent="Checking...";
+    fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:val})})
+      .then(function(r){
+        if(r.ok){window.location.replace("/");return;}
+        err.textContent=(r.status===500)?"Login is not configured yet. Please contact your Flip contact.":"Incorrect password. Please try again.";
+        err.classList.add("show");
+        btn.classList.remove("ld");btn.disabled=false;label.textContent="Continue";
+        pw.value="";pw.focus();
+      })
+      .catch(function(){
+        err.textContent="Something went wrong. Please try again.";
+        err.classList.add("show");
+        btn.classList.remove("ld");btn.disabled=false;label.textContent="Continue";
+      });
+  });
+})();</script>
+</body>
+</html>
